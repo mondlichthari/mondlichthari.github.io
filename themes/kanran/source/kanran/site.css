@@ -45,6 +45,8 @@ h1, h2, h3, p { margin: 0; }
 .tools button, .dialog-head button { justify-content: center; min-height: 38px; border: 1px solid var(--rule); border-radius: 6px; }
 .tools button:hover, .dialog-head button:hover { background: var(--surface); }
 #find { gap: 10px; padding: 0 14px; font-size: .88rem; }
+#language { gap: .22em; padding: 0 9px; font-size: .88rem; color: var(--muted); }
+#language[aria-pressed="false"] [lang="zh-Hans"], #language[aria-pressed="true"] [lang="zh-Hant"] { color: var(--text); text-decoration: underline var(--accent) 2px; text-underline-offset: .24em; }
 #mode { width: 40px; }
 .lens { width: 13px; height: 13px; border: 1.7px solid currentColor; border-radius: 50%; position: relative; }
 .lens::after { content: ""; position: absolute; width: 6px; height: 1.7px; background: currentColor; top: 100%; left: 85%; transform: rotate(45deg); }
@@ -124,6 +126,8 @@ dialog::backdrop { background: #080909b8; }
 @media (max-width: 760px) {
   .shell { width: calc(100% - 36px); }
   .top-inner { min-height: 66px; gap: 20px; }
+  #find { width: 40px; padding: 0; }
+  #find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .top nav { gap: 16px; }
   .home-grid, .reader-grid { grid-template-columns: 1fr; }
   .reader-grid { gap: 0; }
@@ -132,6 +136,7 @@ dialog::backdrop { background: #080909b8; }
 }
 @media (max-width: 580px) {
   .top-inner { flex-wrap: wrap; gap: 0; padding-top: 10px; }
+  .tools { gap: 6px; }
   .top nav { order: 3; width: 100%; justify-content: space-between; margin-top: 5px; }
   .top nav a { padding: 8px 6px; }
   .mast { grid-template-columns: 1fr; margin-top: 18px; }

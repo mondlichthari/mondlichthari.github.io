@@ -4,9 +4,14 @@ const query = document.getElementById('query');
 const feedback = document.getElementById('feedback');
 const matches = document.getElementById('matches');
 let indexPromise;
+let normalizedIndex;
+
+function commentSettings() {
+  return { theme: root.dataset.mode, lang: /^zh-(Hant|TW)/i.test(root.lang) ? 'zh-TW' : 'zh-CN' };
+}
 
 function syncComments() {
-  const config = { setConfig: { theme: root.dataset.mode } };
+  const config = { setConfig: commentSettings() };
   document.querySelector('.giscus-frame')?.contentWindow.postMessage({ giscus: config }, 'https://giscus.app');
 }
 
@@ -20,7 +25,7 @@ function loadDiscussion(discussion) {
   script.src = 'https://giscus.app/client.js';
   script.async = true;
   script.crossOrigin = 'anonymous';
-  Object.assign(script.dataset, discussion.dataset, { theme: root.dataset.mode });
+  Object.assign(script.dataset, discussion.dataset, commentSettings());
   discussion.append(script);
 }
 
@@ -45,33 +50,51 @@ async function loadIndex() {
     const content = document.createElement('template');
     content.innerHTML = entry.querySelector('content')?.textContent || '';
     const tags = Array.from(entry.querySelectorAll('tag, category'), el => el.textContent).join(' ');
-    return { title, url: entry.querySelector('url').textContent, text: [title, content.content.textContent, tags].join(' ').toLowerCase() };
+    const text = [title, content.content.textContent, tags].join(' ').toLowerCase();
+    return { title, url: entry.querySelector('url').textContent, text };
   });
 }
 
+function displaySearchText(text) {
+  return window.kanranChinese?.display(text) ?? text;
+}
+
+let searchVersion = 0;
 async function findMatches() {
+  const version = ++searchVersion;
   const term = query.value.trim().toLowerCase();
   matches.replaceChildren();
   feedback.textContent = '';
   if (!term) return;
-  feedback.textContent = '正在搜索…';
+  feedback.textContent = displaySearchText('正在搜索…');
   try {
-    indexPromise ??= loadIndex();
-    const posts = await indexPromise;
-    if (term !== query.value.trim().toLowerCase()) return;
-    const found = posts.filter(post => term.split(/\s+/).every(word => post.text.includes(word)));
-    feedback.textContent = found.length ? '找到 ' + found.length + ' 篇文章' : '没有找到相关文章';
+    indexPromise ??= loadIndex().catch(error => {
+      indexPromise = undefined;
+      throw error;
+    });
+    const [posts, chinese] = await Promise.all([
+      indexPromise,
+      window.kanranChinese?.ready().catch(() => null)
+    ]);
+    if (version !== searchVersion) return;
+    if (chinese && !normalizedIndex) {
+      normalizedIndex = posts.map(post => ({ ...post, text: chinese.normalize(post.text) }));
+    }
+    const words = (chinese ? chinese.normalize(term) : term).split(/\s+/);
+    const found = (chinese ? normalizedIndex : posts).filter(post => words.every(word => post.text.includes(word)));
+    feedback.textContent = displaySearchText(found.length ? '找到 ' + found.length + ' 篇文章' : '没有找到相关文章');
     matches.replaceChildren(...found.map(post => {
       const link = document.createElement('a');
       link.href = post.url;
-      link.textContent = post.title;
+      link.textContent = displaySearchText(post.title);
       const item = document.createElement('li');
       item.append(link);
       return item;
     }));
   } catch {
-    indexPromise = undefined;
-    feedback.textContent = '搜索索引加载失败，请重新输入后再试。';
+    if (version === searchVersion) {
+      feedback.textContent = displaySearchText('搜索索引加载失败，请重新输入后再试。');
+    }
   }
 }
 
@@ -81,3 +104,7 @@ document.getElementById('find').addEventListener('click', () => {
   findMatches();
 });
 query.addEventListener('input', findMatches);
+document.addEventListener('kanranlanguagechange', () => {
+  syncComments();
+  if (search.open) findMatches();
+});

@@ -12,6 +12,7 @@ const contextTitle = page.title || page.tag || page.category || (is_archive() ? 
   <link rel="icon" href="<%= url_for(theme.icon) %>">
   <script>try { if (localStorage.getItem('kanran-mode') === 'light') document.documentElement.dataset.mode = 'light' } catch {}</script>
   <link rel="stylesheet" href="<%= url_for('kanran/site.css') %>">
+  <script defer src="<%= url_for('kanran/chinese.js') %>"></script>
   <script defer src="<%= url_for('kanran/site.js') %>"></script>
 </head>
 <body>
@@ -23,6 +24,9 @@ const contextTitle = page.title || page.tag || page.category || (is_archive() ? 
     <% }) %></nav>
     <div class="tools">
       <button id="find" type="button" aria-haspopup="dialog"><i class="lens" aria-hidden="true"></i><span>搜索</span></button>
+      <button id="language" type="button" data-no-convert aria-label="繁體中文" aria-pressed="false" title="简体 / 繁體">
+        <span lang="zh-Hans">简</span><span aria-hidden="true"> / </span><span lang="zh-Hant">繁</span>
+      </button>
       <button id="mode" type="button" aria-label="切换明暗主题" title="切换明暗主题"><i class="mode-icon" aria-hidden="true"></i></button>
     </div>
   </div></header>
