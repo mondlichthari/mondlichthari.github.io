@@ -14,3 +14,6 @@
 <% site.categories.sort('name').each(cat => { if (cat.length) { %><a class="topic" href="<%= url_for(cat.path) %>"><span><%= cat.name %></span><small><%= cat.length %> 篇</small></a><% } }) %>
 <h2>标签</h2><div class="chips"><% site.tags.sort('name').each(tag => { if (tag.length) { %><a href="<%= url_for(tag.path) %>"><%= tag.name %></a><% } }) %></div>
 </aside></div>
+<% if (page.current === 1) { %>
+<iframe title="网易云音乐播放器" width="330" height="86" style="display: block; max-width: 100%; margin-inline: auto; border: 0" allow="autoplay" src="https://music.163.com/outchain/player?type=2&amp;id=2733685504&amp;auto=1&amp;height=66"></iframe>
+<% } %>
