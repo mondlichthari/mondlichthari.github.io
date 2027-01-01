@@ -1,0 +1,31 @@
+<div class="wiki">
+  <% if (page.current === 1) { %>
+    <h1><%= config.title %></h1>
+    <p class="lead-img"><img src="<%= url_for(theme.banner) %>" alt="" width="1600" height="903" fetchpriority="high"></p>
+    <% if (theme.introduction) { %><p class="intro"><%= theme.introduction %></p><% } %>
+  <% } else { %>
+    <h1><%= config.title %> <span class="note">(第 <%= page.current %> 页)</span></h1>
+  <% } %>
+
+  <h2>文章</h2>
+  <%- partial('parts/entries', {posts: page.posts.toArray(), showCategory: true}) %>
+  <%- partial('parts/pager') %>
+
+  <% if (page.current === 1) {
+    const cats = site.categories.sort('name').toArray().filter(c => c.length);
+    const tags = site.tags.sort('name').toArray().filter(t => t.length);
+  %>
+    <h2>分类与标签</h2>
+    <ul>
+      <% if (cats.length) { %>
+      <li>分类：<% cats.forEach((cat, i) => { %><a href="<%= url_for(cat.path) %>"><%= cat.name %></a> <span class="note">(<%= cat.length %>)</span><%= i < cats.length - 1 ? ' · ' : '' %><% }) %></li>
+      <% } %>
+      <% if (tags.length) { %>
+      <li>标签：<% tags.forEach((tag, i) => { %><a href="<%= url_for(tag.path) %>"><%= tag.name %></a><%= i < tags.length - 1 ? ' · ' : '' %><% }) %></li>
+      <% } %>
+    </ul>
+    <div class="music-player">
+      <iframe title="网易云音乐播放器" width="330" height="86" style="display: block; max-width: 100%; border: 0" allow="autoplay" src="https://music.163.com/outchain/player?type=2&amp;id=2733685504&amp;auto=1&amp;height=66"></iframe>
+    </div>
+  <% } %>
+</div>

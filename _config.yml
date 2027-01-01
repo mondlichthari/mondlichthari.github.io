@@ -85,8 +85,8 @@ include:
 exclude:
 ignore:
 
-# Theme
-theme: kanran
+# Theme (可选: wiki | kanran)
+theme: wiki
 
 # Deployment
 deploy:

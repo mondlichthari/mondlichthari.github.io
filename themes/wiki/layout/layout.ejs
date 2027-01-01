@@ -1,0 +1,70 @@
+<%
+const nav = [
+  ['首页', '', is_home()],
+  ['归档', config.archive_dir + '/', is_archive()],
+  ['标签', config.tag_dir + '/', is_tag() || page.type === 'tags'],
+  ['分类', config.category_dir + '/', is_category() || page.type === 'categories']
+];
+const contextTitle = page.title || page.tag || page.category || (is_archive() ? '归档' : '');
+%><!DOCTYPE html>
+<html lang="<%= config.language %>" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= contextTitle ? contextTitle + ' · ' + config.title : config.title %></title>
+  <link rel="canonical" href="<%= full_url_for(page.path.replace(/index\.html$/, '')) %>">
+  <%- open_graph({image: theme.banner, description: is_post() ? truncate(strip_html(page.content).trim(), {length: 145}) : config.description}) %>
+  <link rel="icon" href="<%= url_for(theme.icon) %>">
+  <script>try { if (localStorage.getItem('wiki-mode') === 'dark') document.documentElement.dataset.mode = 'dark' } catch {}</script>
+  <link rel="stylesheet" href="https://fonts.font.im/css?family=Kalam|Merienda+One|Fira+Mono">
+  <link rel="stylesheet" href="<%= url_for('wiki/site.css') %>">
+  <script defer src="<%= url_for('wiki/chinese.js') %>"></script>
+  <script defer src="<%= url_for('wiki/site.js') %>"></script>
+</head>
+<body>
+  <div class="page-bg">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="<%= url_for('/') %>">
+          <img src="<%= url_for(theme.icon) %>" width="22" height="22" alt="">
+          <span><%= config.title %></span>
+        </a>
+        <span class="brand-sub" lang="ja">みなこ</span>
+        <nav class="topnav" aria-label="主导航"><% nav.forEach(([label, path, active]) => { %>
+          <a href="<%= url_for('/' + path) %>" <%- active ? 'aria-current="page"' : '' %>><%= label %></a>
+        <% }) %></nav>
+        <div class="tools">
+          <button id="find" type="button" aria-haspopup="dialog">搜索</button>
+          <button id="language" type="button" data-no-convert aria-label="繁體中文" aria-pressed="false" title="简体 / 繁體"><span lang="zh-Hans">简</span><span aria-hidden="true">/</span><span lang="zh-Hant">繁</span></button>
+          <button id="mode" type="button" aria-label="切换明暗">暗色</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="content"><%- body %></main>
+
+    <footer class="foot">
+      <div class="foot-mosaic-wrap">
+        <img class="foot-mosaic" src="<%= url_for(theme.panorama) %>" alt="" loading="lazy" width="1920" height="299">
+      </div>
+      <div class="foot-bar">
+        <div class="foot-bar-inner">
+          <span>© <%= date(Date.now(), 'YYYY') %> <%= config.author %></span>
+          <% Object.entries(theme.social || {}).forEach(([name, href]) => { %>
+            <span class="sep">·</span><a href="<%= href %>"><%= name %></a>
+          <% }) %>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="search" data-index="<%= url_for(config.search.path) %>" aria-label="搜索">
+    <div class="dialog-head">
+      <input id="query" type="search" aria-label="搜索" placeholder="搜索…" autofocus>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </div>
+    <p id="feedback" role="status"></p>
+    <ul id="matches"></ul>
+  </dialog>
+</body>
+</html>

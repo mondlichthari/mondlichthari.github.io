@@ -1,0 +1,26 @@
+<% const contents = toc(page.content, {list_number: false, max_depth: 3}); %>
+<div class="wiki-row">
+  <article class="wiki">
+    <h1><%= page.title %></h1>
+    <p class="post-meta">
+      <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time><% page.categories.each(cat => { %> · <a href="<%= url_for(cat.path) %>"><%= cat.name %></a><% }) %><% page.tags.each(tag => { %> · <a href="<%= url_for(tag.path) %>">#<%= tag.name %></a><% }) %>
+    </p>
+    <div class="post-body"><%- page.content %></div>
+    <hr class="wiki-hr">
+    <p class="license"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+    <% if (page.prev || page.next) { %>
+    <ul class="adjacent">
+      <% if (page.prev) { %><li>上一篇：<a href="<%= url_for(page.prev.path) %>"><%= page.prev.title %></a></li><% } %>
+      <% if (page.next) { %><li>下一篇：<a href="<%= url_for(page.next.path) %>"><%= page.next.title %></a></li><% } %>
+    </ul>
+    <% } %>
+    <% if (page.comments !== false && theme.giscus && theme.giscus.repo) { %>
+    <div class="comments">
+      <div id="discussion" data-repo="<%= theme.giscus.repo %>" data-repo-id="<%= theme.giscus.repo_id %>" data-category-id="<%= theme.giscus.category_id %>" data-mapping="pathname" data-reactions-enabled="1" data-lang="zh-CN" data-loading="lazy"></div>
+    </div>
+    <% } %>
+  </article>
+  <% if (contents) { %>
+  <aside class="wiki-toc" aria-label="目录"><%- contents %></aside>
+  <% } %>
+</div>

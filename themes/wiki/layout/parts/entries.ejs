@@ -1,0 +1,7 @@
+<ul class="entry-list"><%
+  const fmt = locals.dateFormat || 'YYYY-MM-DD';
+  posts.forEach(post => {
+    const cats = (locals.showCategory && post.categories) ? post.categories.toArray() : [];
+%>
+  <li><a href="<%= url_for(post.path) %>"><%= post.title || '无题' %></a> <span class="note">(<time datetime="<%= date_xml(post.date) %>"><%= date(post.date, fmt) %></time><% if (cats.length) { %> · <% cats.forEach((cat, i) => { %><a class="note-link" href="<%= url_for(cat.path) %>"><%= cat.name %></a><%= i < cats.length - 1 ? '/' : '' %><% }) %><% } %>)</span></li>
+<% }) %></ul>

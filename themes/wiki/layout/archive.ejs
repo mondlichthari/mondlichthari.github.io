@@ -1,0 +1,32 @@
+<%
+const heading = page.tag ? '#' + page.tag : page.category ? page.category : (page.month ? page.year + ' 年 ' + page.month + ' 月' : page.year ? page.year + ' 年' : '归档');
+const years = new Map();
+if (is_archive() && !page.month) {
+  page.posts.each(post => {
+    const y = date(post.date, 'YYYY');
+    const ym = date(post.date, 'YYYY-MM');
+    if (!years.has(y)) years.set(y, new Map());
+    const months = years.get(y);
+    if (!months.has(ym)) months.set(ym, []);
+    months.get(ym).push(post);
+  });
+}
+%>
+<div class="wiki">
+  <h1><%= heading %></h1>
+  <% if (is_archive() && !page.month) { %>
+    <% for (const [year, months] of years) { %>
+      <h2><%= year %></h2>
+      <ul>
+        <% for (const [ym, posts] of months) { %>
+          <li><a href="<%= url_for(config.archive_dir + '/' + ym.replace('-', '/') + '/') %>"><%= date(posts[0].date, 'M 月') %></a>
+            <%- partial('parts/entries', {posts, dateFormat: 'MM-DD', showCategory: true}) %>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  <% } else { %>
+    <%- partial('parts/entries', {posts: page.posts.toArray(), showCategory: !page.category}) %>
+  <% } %>
+  <%- partial('parts/pager') %>
+</div>
